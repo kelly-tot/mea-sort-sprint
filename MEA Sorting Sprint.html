@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEA Sorting Sprint</title>
+<style>
+  :root{
+    --brand:#1FC18F;
+    --brand-dark:#159a70;
+    --basel:#2D6CDF;
+    --rotterdam:#2DBB7A;
+    --stockholm:#E07A2F;
+    --minamata:#E5C13B;
+    --none:#3A3A3A;
+    --bg:#F4F7F6;
+    --card:#ffffff;
+    --text:#1a1a1a;
+    --muted:#666;
+    --good:#1FC18F;
+    --bad:#D64545;
+    --shadow:0 4px 20px rgba(0,0,0,.06);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+  .wrap{max-width:820px;margin:0 auto;padding:18px}
+
+  /* HEADER + LOGOS */
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:14px;flex-wrap:wrap}
+  .logos{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:6px;height:40px}
+  .logo img{height:40px;width:auto;display:block;object-fit:contain}
+  .logo-fallback{padding:8px 10px;border-radius:8px;font-weight:700;font-size:11px;letter-spacing:.5px;color:#fff;display:flex;align-items:center;gap:6px;height:40px;line-height:1}
+  .logo-fallback small{font-weight:500;font-size:10px;opacity:.95;letter-spacing:0}
+  .lf-utt{background:#c8102e}
+  .lf-islands{background:#1FC18F}
+  .lf-bcrc{background:#0066b3}
+  .lang{display:flex;gap:0;border:1px solid #d0d5d3;border-radius:999px;overflow:hidden;background:#fff}
+  .lang button{background:transparent;border:0;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--muted)}
+  .lang button.active{background:var(--brand);color:#fff;font-weight:600}
+
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+  h1{margin:0 0 6px;font-size:24px}
+  h2{margin:0 0 12px;font-size:20px}
+  p.lead{margin:0 0 18px;color:var(--muted)}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+  input[type=text]{width:100%;padding:12px 14px;font-size:16px;border:1px solid #d0d5d3;border-radius:10px;background:#fff}
+  input[type=text]:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,193,143,.18)}
+  input[type=file]{display:block;width:100%;padding:14px;border:2px dashed #c0c8c5;border-radius:10px;background:#fff;cursor:pointer;font-size:14px}
+  .btn{display:inline-block;background:var(--brand);color:#fff;border:0;padding:12px 22px;font-size:15px;font-weight:600;border-radius:10px;cursor:pointer;transition:background .15s;text-decoration:none}
+  .btn:hover{background:var(--brand-dark)}
+  .btn.secondary{background:#fff;color:var(--text);border:1px solid #d0d5d3}
+  .btn.secondary:hover{background:#f0f3f1}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .progress{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:13px;color:var(--muted)}
+  .bar{height:6px;background:#e6ebe9;border-radius:999px;overflow:hidden;margin-bottom:18px}
+  .bar > div{height:100%;background:var(--brand);transition:width .25s}
+  .team-tag{background:#eaf6f1;color:var(--brand-dark);padding:3px 10px;border-radius:999px;font-weight:600;font-size:12px}
+  .qtext{font-size:18px;font-weight:600;margin:8px 0 18px;line-height:1.4}
+  .answers{display:grid;grid-template-columns:1fr;gap:10px}
+  .ans{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #e6ebe9;border-radius:12px;padding:14px 16px;cursor:pointer;font-size:15px;font-weight:500;text-align:left;transition:transform .08s,border-color .15s}
+  .ans:hover{border-color:#bcc4c1}
+  .ans:active{transform:scale(.99)}
+  .ans .dot{width:18px;height:18px;border-radius:5px;flex:0 0 18px}
+  .ans[data-c=basel] .dot{background:var(--basel)}
+  .ans[data-c=rotterdam] .dot{background:var(--rotterdam)}
+  .ans[data-c=stockholm] .dot{background:var(--stockholm)}
+  .ans[data-c=minamata] .dot{background:var(--minamata)}
+  .ans[data-c=none] .dot{background:var(--none)}
+  .ans.correct{border-color:var(--good);background:#eaf7f1}
+  .ans.wrong{border-color:var(--bad);background:#fbecec}
+  .ans.muted{opacity:.55}
+  .ans.facreveal{border-color:var(--good);background:#eaf7f1;outline:3px dashed var(--good);outline-offset:2px}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+  .hint-btn{background:#fff5d8;border:1px solid #e8d27f;color:#7a5a00;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600}
+  .hint-btn:hover{background:#f9ebbb}
+  .hint-btn[disabled]{opacity:.6;cursor:not-allowed}
+  .hint-box{margin-top:14px;padding:12px 14px;background:#fff8e0;border-left:4px solid #e8c24b;border-radius:8px;font-size:14px;color:#5a4500}
+  .feedback{margin-top:18px;padding:14px 16px;border-radius:10px;font-size:14px}
+  .feedback.good{background:#eaf7f1;border-left:4px solid var(--good);color:#0d5d40}
+  .feedback.bad{background:#fbecec;border-left:4px solid var(--bad);color:#7a1f1f}
+  .feedback.reveal{background:#eef3fb;border-left:4px solid var(--basel);color:#11305b}
+  .feedback strong{display:block;margin-bottom:4px}
+  .score-big{font-size:48px;font-weight:700;color:var(--brand-dark);margin:8px 0}
+  .breakdown{margin-top:18px;border-top:1px solid #e6ebe9;padding-top:16px}
+  .breakdown-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f0f3f1;gap:10px;font-size:14px}
+  .breakdown-row .qn{font-weight:600;color:var(--muted);flex:0 0 38px}
+  .breakdown-row .qt{flex:1;color:var(--text)}
+  .breakdown-row .mk{flex:0 0 auto;font-weight:700}
+  .mk.ok{color:var(--good)} .mk.no{color:var(--bad)}
+  .footer-note{margin-top:18px;font-size:12px;color:var(--muted);text-align:center}
+  .facbar{margin-top:10px;padding:8px 12px;background:#222;color:#ddd;border-radius:8px;font-size:11px;letter-spacing:.3px;text-align:center}
+  .facbar kbd{background:#444;border:1px solid #666;border-radius:4px;padding:1px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#fff}
+
+  /* ANSWER KEY VIEW */
+  .key-grid{display:grid;gap:14px}
+  .key-card{border:1px solid #e6ebe9;border-radius:10px;padding:14px;background:#fff;page-break-inside:avoid}
+  .key-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+  .key-num{font-weight:700;color:var(--muted);font-size:13px}
+  .key-tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff}
+  .key-tag.basel{background:var(--basel)}
+  .key-tag.rotterdam{background:var(--rotterdam)}
+  .key-tag.stockholm{background:var(--stockholm)}
+  .key-tag.minamata{background:var(--minamata)}
+  .key-tag.none{background:var(--none)}
+  .key-q-en{font-weight:600;margin:4px 0 2px;font-size:14px}
+  .key-q-es{color:var(--muted);font-style:italic;margin:0 0 8px;font-size:13px}
+  .key-hint,.key-note{font-size:13px;margin:4px 0}
+  .key-hint b,.key-note b{color:var(--brand-dark);font-weight:700}
+
+  /* MERGE VIEW */
+  table.merge{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+  table.merge th,table.merge td{padding:8px 10px;border-bottom:1px solid #e6ebe9;text-align:left}
+  table.merge th{background:#f4f7f6;font-weight:700;color:var(--muted);font-size:12px;letter-spacing:.3px;text-transform:uppercase}
+  table.merge tr.summary td{background:#eaf6f1;font-weight:700}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+  .pill.green{background:#eaf6f1;color:var(--brand-dark)}
+  .pill.amber{background:#fff5d8;color:#7a5a00}
+  .pill.red{background:#fbecec;color:#7a1f1f}
+
+  @media (min-width:560px){
+    .answers{grid-template-columns:1fr 1fr}
+    .ans-wide{grid-column:1 / span 2}
+  }
+
+  /* PRINT */
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    header .lang, .facbar, .no-print{display:none !important}
+    .card{box-shadow:none;border:0;padding:0}
+    .key-card{break-inside:avoid;border:1px solid #ccc}
+    .footer-note{color:#444}
+    a{color:inherit;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logos">
+      <!-- Drop matching PNG files alongside this HTML to swap in real logos:
+           utt-logo.png · islands-logo.png · bcrc-logo.png -->
+      <span class="logo" title="The University of Trinidad and Tobago">
+        <img src="utt-logo.png" alt="UTT"
+             onerror="this.outerHTML='&lt;span class=&quot;logo-fallback lf-utt&quot;&gt;UTT&lt;small&gt;Univ. of Trinidad &amp; Tobago&lt;/small&gt;&lt;/span&gt;'">
+      </span>
+      <span class="logo" title="ISLANDS Caribbean">
+        <img src="islands-logo.png" alt="ISLANDS Caribbean"
+             onerror="this.outerHTML='&lt;span class=&quot;logo-fallback lf-islands&quot;&gt;◀ ISLANDS&lt;small&gt;Caribbean&lt;/small&gt;&lt;/span&gt;'">
+      </span>
+      <span class="logo" title="Basel Convention Regional Centre Caribbean">
+        <img src="bcrc-logo.png" alt="BCRC Caribbean"
+             onerror="this.outerHTML='&lt;span class=&quot;logo-fallback lf-bcrc&quot;&gt;BCRC&lt;small&gt;Caribbean&lt;/small&gt;&lt;/span&gt;'">
+      </span>
+    </div>
+    <div class="lang" role="tablist" aria-label="Language">
+      <button id="lang-en" class="active" onclick="setLang('en')">EN</button>
+      <button id="lang-es" onclick="setLang('es')">ES</button>
+    </div>
+  </header>
+
+  <!-- WELCOME -->
+  <section id="view-welcome" class="card">
+    <h1 data-i18n="welcome_title">Which Convention? — Sorting Sprint</h1>
+    <p class="lead" data-i18n="welcome_lead">A team game on the four chemicals &amp; waste MEAs: Basel, Rotterdam, Stockholm, Minamata. Decide which Convention regulates each scenario. Hints cost 1 point. Have fun.</p>
+    <label data-i18n="team_label">Team name</label>
+    <input type="text" id="teamName" maxlength="40" placeholder="e.g. Reef Crew">
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="startBtn" onclick="startGame()" data-i18n="start_btn">Start</button>
+      <button class="btn secondary" onclick="show('key')" data-i18n="key_btn">📋 Answer Key</button>
+      <button class="btn secondary" onclick="show('merge')" data-i18n="merge_btn">📊 Merge Team CSVs</button>
+    </div>
+    <p class="footer-note" data-i18n="welcome_note">Self-paced. 15 questions. Use one device per team. Work it out together.</p>
+    <div class="facbar">
+      <span data-i18n="fac_keys">Facilitator keys:</span>
+      <kbd>Shift</kbd>+<kbd>A</kbd> <span data-i18n="fac_reveal">reveal correct answer on current question</span> ·
+      <kbd>Shift</kbd>+<kbd>K</kbd> <span data-i18n="fac_key">open Answer Key</span> ·
+      <kbd>Shift</kbd>+<kbd>M</kbd> <span data-i18n="fac_merge">open CSV merger</span> ·
+      <kbd>Esc</kbd> <span data-i18n="fac_back">back</span>
+    </div>
+  </section>
+
+  <!-- QUESTION -->
+  <section id="view-question" class="card" style="display:none">
+    <div class="progress">
+      <span><span data-i18n="q_label">Question</span> <span id="qNum">1</span> / <span id="qTotal">15</span></span>
+      <span class="team-tag" id="teamTag"></span>
+    </div>
+    <div class="bar"><div id="barFill" style="width:0%"></div></div>
+    <div class="qtext" id="qText"></div>
+    <div class="answers" id="answers"></div>
+    <div id="hintBox" class="hint-box" style="display:none"></div>
+    <div class="toolbar">
+      <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 <span data-i18n="hint_btn">Hint (−1 point)</span></button>
+      <div></div>
+    </div>
+    <div id="feedback"></div>
+    <div class="toolbar" id="nextWrap" style="display:none">
+      <div></div>
+      <button class="btn" onclick="nextQ()" data-i18n="next_btn">Next →</button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="view-results" class="card" style="display:none">
+    <h1 data-i18n="results_title">Final score</h1>
+    <p class="lead"><span class="team-tag" id="teamTagFinal"></span></p>
+    <div class="score-big"><span id="finalScore">0</span> / <span id="finalMax">15</span></div>
+    <p id="finalNote" class="lead"></p>
+    <div class="toolbar">
+      <button class="btn" onclick="downloadCSV()" data-i18n="dl_btn">⬇ Download results (CSV)</button>
+      <button class="btn secondary" onclick="restart()" data-i18n="again_btn">Play again</button>
+    </div>
+    <div class="breakdown" id="breakdown"></div>
+  </section>
+
+  <!-- ANSWER KEY -->
+  <section id="view-key" class="card" style="display:none">
+    <div class="toolbar no-print" style="margin-top:0;margin-bottom:14px">
+      <h1 style="margin:0" data-i18n="key_title">Answer Key — MEA Sorting Sprint</h1>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="window.print()" data-i18n="print_btn">🖨 Print</button>
+        <button class="btn secondary" onclick="show('welcome')" data-i18n="back_btn">← Back</button>
+      </div>
+    </div>
+    <p class="lead no-print" data-i18n="key_lead">Trainer reference. Each question shown in English and Spanish, with hint and full teaching note.</p>
+    <div class="key-grid" id="keyGrid"></div>
+  </section>
+
+  <!-- MERGE -->
+  <section id="view-merge" class="card" style="display:none">
+    <div class="toolbar" style="margin-top:0;margin-bottom:14px">
+      <h1 style="margin:0" data-i18n="merge_title">Workshop CSV Merger</h1>
+      <button class="btn secondary" onclick="show('welcome')" data-i18n="back_btn">← Back</button>
+    </div>
+    <p class="lead" data-i18n="merge_lead">Pick all the team CSVs you collected during the workshop. The page will build a single combined report with one row per team plus a summary line — no internet, no upload.</p>
+    <label for="mergeFiles" data-i18n="merge_files_label">Select team CSV files (you can pick many at once)</label>
+    <input type="file" id="mergeFiles" accept=".csv,text/csv" multiple onchange="handleMerge(this.files)">
+    <div id="mergeOut" style="margin-top:18px"></div>
+  </section>
+
+  <p class="footer-note no-print" data-i18n="footer">UTT · Train-the-Trainers · Chemicals &amp; Waste MEAs</p>
+
+</div>
+
+<script>
+/* ==========================================================
+   MEA Sorting Sprint — single-file offline app
+   - Self-paced team game (15 Qs)
+   - Bilingual EN/ES
+   - Hint button (−1 point)
+   - CSV per team
+   - Printable answer key
+   - Multi-team CSV merger
+   - Facilitator hotkeys
+   ========================================================== */
+
+const UI = {
+  en: {
+    welcome_title:"Which Convention? — Sorting Sprint",
+    welcome_lead:"A team game on the four chemicals & waste MEAs: Basel, Rotterdam, Stockholm, Minamata. Decide which Convention regulates each scenario. Hints cost 1 point. Have fun.",
+    team_label:"Team name",
+    start_btn:"Start",
+    key_btn:"📋 Answer Key",
+    merge_btn:"📊 Merge Team CSVs",
+    welcome_note:"Self-paced. 15 questions. Use one device per team. Work it out together.",
+    fac_keys:"Facilitator keys:",
+    fac_reveal:"reveal correct answer on current question",
+    fac_key:"open Answer Key",
+    fac_merge:"open CSV merger",
+    fac_back:"back",
+    q_label:"Question",
+    hint_btn:"Hint (−1 point)",
+    next_btn:"Next →",
+    results_title:"Final score",
+    dl_btn:"⬇ Download results (CSV)",
+    again_btn:"Play again",
+    key_title:"Answer Key — MEA Sorting Sprint",
+    key_lead:"Trainer reference. Each question shown in English and Spanish, with hint and full teaching note.",
+    print_btn:"🖨 Print",
+    back_btn:"← Back",
+    merge_title:"Workshop CSV Merger",
+    merge_lead:"Pick all the team CSVs you collected during the workshop. The page will build a single combined report with one row per team plus a summary line — no internet, no upload.",
+    merge_files_label:"Select team CSV files (you can pick many at once)",
+    footer:"UTT · Train-the-Trainers · Chemicals & Waste MEAs",
+    correct:"Correct!",
+    wrong:"Not quite.",
+    reveal:"Facilitator reveal — correct answer:",
+    ans:{basel:"Basel",rotterdam:"Rotterdam",stockholm:"Stockholm",minamata:"Minamata",none:"None / Multiple"},
+    hint_label:"Hint:",
+    note_label:"Correct answer & teaching note:",
+    score_excellent:"Excellent. You cleared the 70% threshold — certification-ready performance.",
+    score_good:"Solid. A short review of the items you missed and you're at certification level.",
+    score_low:"Worth re-running the module. Focus on the hint topics you used most.",
+    m_team:"Team",
+    m_score:"Score",
+    m_pct:"%",
+    m_hints:"Hints used",
+    m_status:"Status",
+    m_pass:"Pass (≥70%)",
+    m_review:"Review",
+    m_retry:"Re-teach",
+    m_total_teams:"Total teams",
+    m_avg_score:"Average score",
+    m_pass_rate:"% of teams ≥ 70%",
+    m_top_missed:"Most-missed question",
+    m_dl:"⬇ Download combined report (CSV)",
+    m_no_files:"No valid CSV files detected.",
+    m_summary:"Workshop summary",
+    m_question:"Question"
+  },
+  es: {
+    welcome_title:"¿Cuál Convenio? — Maratón de Clasificación",
+    welcome_lead:"Un juego en equipo sobre los cuatro AMUMA de químicos y residuos: Basilea, Róterdam, Estocolmo, Minamata. Decide qué Convenio regula cada escenario. Las pistas cuestan 1 punto. ¡Disfruta!",
+    team_label:"Nombre del equipo",
+    start_btn:"Comenzar",
+    key_btn:"📋 Clave de Respuestas",
+    merge_btn:"📊 Fusionar CSV de Equipos",
+    welcome_note:"A ritmo propio. 15 preguntas. Un dispositivo por equipo. Resuélvanlo juntos.",
+    fac_keys:"Teclas del facilitador:",
+    fac_reveal:"mostrar la respuesta correcta en la pregunta actual",
+    fac_key:"abrir la Clave de Respuestas",
+    fac_merge:"abrir el fusionador de CSV",
+    fac_back:"volver",
+    q_label:"Pregunta",
+    hint_btn:"Pista (−1 punto)",
+    next_btn:"Siguiente →",
+    results_title:"Puntuación final",
+    dl_btn:"⬇ Descargar resultados (CSV)",
+    again_btn:"Jugar de nuevo",
+    key_title:"Clave de Respuestas — Maratón AMUMA",
+    key_lead:"Referencia para el formador. Cada pregunta en inglés y español, con pista y nota didáctica completa.",
+    print_btn:"🖨 Imprimir",
+    back_btn:"← Volver",
+    merge_title:"Fusionador de CSV del Taller",
+    merge_lead:"Selecciona todos los CSV de equipo recogidos en el taller. La página generará un único reporte combinado con una fila por equipo más una línea de resumen — sin internet, sin subir nada.",
+    merge_files_label:"Selecciona los archivos CSV de equipos (puedes elegir varios a la vez)",
+    footer:"UTT · Formación de Formadores · AMUMA de Químicos y Residuos",
+    correct:"¡Correcto!",
+    wrong:"No del todo.",
+    reveal:"Revelación del facilitador — respuesta correcta:",
+    ans:{basel:"Basilea",rotterdam:"Róterdam",stockholm:"Estocolmo",minamata:"Minamata",none:"Ninguno / Múltiples"},
+    hint_label:"Pista:",
+    note_label:"Respuesta correcta y nota didáctica:",
+    score_excellent:"Excelente. Superaron el umbral del 70% — desempeño apto para certificación.",
+    score_good:"Sólido. Una breve revisión de los ítems fallados y están a nivel de certificación.",
+    score_low:"Conviene repasar el módulo. Enfóquense en los temas donde usaron más pistas.",
+    m_team:"Equipo",
+    m_score:"Puntaje",
+    m_pct:"%",
+    m_hints:"Pistas usadas",
+    m_status:"Estado",
+    m_pass:"Aprobado (≥70%)",
+    m_review:"Revisar",
+    m_retry:"Repasar",
+    m_total_teams:"Equipos totales",
+    m_avg_score:"Puntaje promedio",
+    m_pass_rate:"% de equipos ≥ 70%",
+    m_top_missed:"Pregunta más fallada",
+    m_dl:"⬇ Descargar reporte combinado (CSV)",
+    m_no_files:"No se detectaron CSV válidos.",
+    m_summary:"Resumen del taller",
+    m_question:"Pregunta"
+  }
+};
+
+const QUESTIONS = [
+  {id:1, correct:"basel",
+   en:{q:"A container of waste lead-acid batteries is being shipped from Trinidad to Belgium for recycling. Which convention regulates this movement?",
+       hint:"Hazardous waste crossing borders → which Convention controls transboundary movement?",
+       note:"Annex VIII, A1160. Hazardous waste → the PIC procedure applies."},
+   es:{q:"Un contenedor de baterías de plomo-ácido usadas se envía de Trinidad a Bélgica para reciclaje. ¿Qué convenio regula este movimiento?",
+       hint:"Residuo peligroso cruzando fronteras → ¿qué Convenio controla el movimiento transfronterizo?",
+       note:"Anexo VIII, A1160. Residuo peligroso → aplica el procedimiento de CFP."}},
+  {id:2, correct:"stockholm",
+   en:{q:"A national health programme holds a DDT stockpile for malaria-vector control. Which convention governs it?",
+       hint:"Vector control use is explicitly listed as an 'acceptable purpose' under one POPs convention.",
+       note:"Annex B (restricted use, acceptable purpose — disease vector control)."},
+   es:{q:"Un programa nacional de salud mantiene reservas de DDT para control de vectores de malaria. ¿Qué convenio lo rige?",
+       hint:"El control de vectores está explícitamente listado como 'propósito aceptable' bajo un convenio de COP.",
+       note:"Anexo B (uso restringido, propósito aceptable — control de vectores de enfermedades)."}},
+  {id:3, correct:"minamata",
+   en:{q:"A hospital is phasing out mercury thermometers. Which convention drives this?",
+       hint:"Mercury-added products are listed under Annex A of which mercury-specific treaty?",
+       note:"Article 4 and the Annex A products list."},
+   es:{q:"Un hospital está retirando termómetros de mercurio. ¿Qué convenio impulsa esto?",
+       hint:"Los productos con mercurio añadido están en el Anexo A de ¿cuál tratado específico sobre mercurio?",
+       note:"Artículo 4 y la lista de productos del Anexo A."}},
+  {id:4, correct:"rotterdam",
+   en:{q:"An importing country wants to refuse a specific hazardous pesticide it has banned domestically. Which convention gives it that power?",
+       hint:"Importing countries get the Prior Informed Consent power under which convention?",
+       note:"Annex III plus the Prior Informed Consent procedure (DNA to DNA)."},
+   es:{q:"Un país importador desea rechazar un plaguicida peligroso específico que ha prohibido a nivel nacional. ¿Qué convenio le otorga esa facultad?",
+       hint:"Los países importadores obtienen el Consentimiento Fundamentado Previo bajo ¿qué convenio?",
+       note:"Anexo III más el procedimiento de Consentimiento Fundamentado Previo (AND a AND)."}},
+  {id:5, correct:"none",
+   en:{q:"Old transformers full of PCBs are being scrapped and the scrap is being sent abroad. Which convention(s) apply?",
+       hint:"PCBs are both a POP AND, once discarded, a waste.",
+       note:"BOTH — Stockholm (PCB is a POP, Annex A) AND Basel (now a waste, Y10). Choose 'None / Multiple' for any case where more than one applies."},
+   es:{q:"Transformadores viejos llenos de PCB están siendo desguazados y la chatarra enviada al extranjero. ¿Qué convenio(s) aplica(n)?",
+       hint:"Los PCB son a la vez un COP Y, una vez desechados, un residuo.",
+       note:"AMBOS — Estocolmo (PCB es un COP, Anexo A) Y Basilea (ahora es residuo, Y10). Elige 'Ninguno / Múltiples' cuando aplique más de uno."}},
+  {id:6, correct:"none",
+   en:{q:"An unlabelled steel drum of unknown solvent is found at a port. Which convention applies immediately?",
+       hint:"You cannot classify until you know what is inside.",
+       note:"None — until the contents are characterised. First apply the Annex III hazard test, then decide."},
+   es:{q:"Se encuentra en un puerto un tambor de acero sin etiqueta con un solvente desconocido. ¿Qué convenio aplica de inmediato?",
+       hint:"No se puede clasificar hasta saber qué contiene.",
+       note:"Ninguno — hasta caracterizar el contenido. Primero aplicar la prueba de peligrosidad del Anexo III; luego decidir."}},
+  {id:7, correct:"minamata",
+   en:{q:"A dental supplier wants to import 5 kg of metallic mercury for amalgam fillings. Which convention applies?",
+       hint:"Mercury for clinical use is regulated but allowed under a phase-DOWN, not phase-out.",
+       note:"Acceptable use under phase-down. Verify against the national mercury phase-down plan and inventory."},
+   es:{q:"Un proveedor dental desea importar 5 kg de mercurio metálico para amalgamas. ¿Qué convenio aplica?",
+       hint:"El mercurio para uso clínico está regulado pero permitido bajo eliminación GRADUAL, no eliminación total.",
+       note:"Uso aceptable bajo eliminación gradual. Verificar contra el plan nacional y el inventario de mercurio."}},
+  {id:8, correct:"basel",
+   en:{q:"A shipment of mixed household plastic waste is destined for a non-OECD country. Which convention applies?",
+       hint:"Y48 sits in Annex II of one specific convention.",
+       note:"Annex II Y48 — 'other wastes' requiring special consideration. PIC consent required."},
+   es:{q:"Un envío de residuos plásticos domésticos mezclados se destina a un país no-OCDE. ¿Qué convenio aplica?",
+       hint:"Y48 está en el Anexo II de un convenio específico.",
+       note:"Anexo II Y48 — 'otros residuos' que requieren consideración especial. Se requiere consentimiento CFP."}},
+  {id:9, correct:"rotterdam",
+   en:{q:"A pesticide formulation containing aldicarb is being exported and the importer's DNA has not responded. Which convention applies?",
+       hint:"The PIC procedure must precede any movement.",
+       note:"No PIC response = export not permitted under Rotterdam."},
+   es:{q:"Una formulación plaguicida con aldicarb se exporta y la AND del importador no ha respondido. ¿Qué convenio aplica?",
+       hint:"El procedimiento de CFP debe preceder cualquier movimiento.",
+       note:"Sin respuesta CFP = la exportación no está permitida bajo Róterdam."}},
+  {id:10, correct:"stockholm",
+   en:{q:"A factory is unintentionally releasing dioxins from open burning. Which convention applies?",
+       hint:"Annex C lists pollutants formed unintentionally.",
+       note:"Annex C — unintentional production. BAT and BEP required (Article 5)."},
+   es:{q:"Una fábrica libera dioxinas de forma no intencional por quema abierta. ¿Qué convenio aplica?",
+       hint:"El Anexo C lista contaminantes formados de forma no intencional.",
+       note:"Anexo C — producción no intencional. Se requieren MTD y MPA (Artículo 5)."}},
+  {id:11, correct:"basel",
+   en:{q:"A developed-country Party wants to export hazardous waste to a developing-country Party for FINAL DISPOSAL. Is this allowed?",
+       hint:"The Ban Amendment forbids one specific direction of trade for disposal.",
+       note:"Forbidden — Annex VII / Ban Amendment. Developed-to-developing exports for final disposal are not allowed."},
+   es:{q:"Una Parte país desarrollado desea exportar residuos peligrosos a una Parte país en desarrollo para ELIMINACIÓN FINAL. ¿Está permitido?",
+       hint:"La Enmienda de Prohibición prohíbe una dirección específica del comercio para eliminación.",
+       note:"Prohibido — Anexo VII / Enmienda de Prohibición. Exportaciones de desarrollados a en desarrollo para eliminación final no están permitidas."}},
+  {id:12, correct:"none",
+   en:{q:"A chemical is listed on BOTH Rotterdam Annex III and Stockholm Annex A. A consignment is being traded. Which convention(s) apply?",
+       hint:"About 12 chemicals sit in the Rotterdam–Stockholm overlap.",
+       note:"BOTH apply — the ~12 chemicals in the Rotterdam–Stockholm overlap trigger both regimes (Deck 3, slide 12)."},
+   es:{q:"Un químico está listado tanto en el Anexo III de Róterdam como en el Anexo A de Estocolmo. Se comercia un cargamento. ¿Qué convenio(s) aplica(n)?",
+       hint:"Cerca de 12 químicos están en la superposición Róterdam–Estocolmo.",
+       note:"AMBOS aplican — los ~12 químicos en la superposición Róterdam–Estocolmo activan ambos regímenes."}},
+  {id:13, correct:"minamata",
+   en:{q:"Coal-fired power plants are emitting mercury to air. Which convention applies?",
+       hint:"Mercury emissions from point sources sit in Article 8 of which convention?",
+       note:"Article 8 — emissions from point sources (coal combustion is a listed source)."},
+   es:{q:"Centrales eléctricas a carbón emiten mercurio al aire. ¿Qué convenio aplica?",
+       hint:"Las emisiones de mercurio de fuentes puntuales están en el Artículo 8 de ¿qué convenio?",
+       note:"Artículo 8 — emisiones de fuentes puntuales (la combustión de carbón es una fuente listada)."}},
+  {id:14, correct:"basel",
+   en:{q:"E-waste — computer monitors with leaded glass — is being exported. Which convention applies?",
+       hint:"Y49 captures e-waste.",
+       note:"Annex II Y49 — electrical and electronic waste. PIC consent required."},
+   es:{q:"Residuos electrónicos — monitores de computadora con vidrio plomado — se exportan. ¿Qué convenio aplica?",
+       hint:"Y49 cubre los residuos electrónicos.",
+       note:"Anexo II Y49 — residuos eléctricos y electrónicos. Se requiere consentimiento CFP."}},
+  {id:15, correct:"none",
+   en:{q:"A country is being asked to ratify a new treaty on plastic pollution. Which of the four conventions is this?",
+       hint:"Pre-adoption stage = no treaty in force yet.",
+       note:"None — the global Plastics treaty is still under negotiation, before adoption and entry into force (Deck 1, slides 13–18)."},
+   es:{q:"Se le pide a un país ratificar un nuevo tratado sobre contaminación plástica. ¿Cuál de los cuatro convenios es?",
+       hint:"Etapa pre-adopción = ningún tratado en vigor todavía.",
+       note:"Ninguno — el tratado global de Plásticos sigue en negociación, antes de adopción y entrada en vigor."}}
+];
+
+const STATE = {
+  lang:"en",
+  team:"",
+  idx:0,
+  order:[],
+  results:[],
+  hintUsedThisQ:false,
+  answeredThisQ:false,
+  mergeRows:[],
+  mergeAggregate:null
+};
+
+/* ----- language ----- */
+function setLang(l){
+  STATE.lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.remove("active"));
+  document.getElementById("lang-"+l).classList.add("active");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k = el.getAttribute("data-i18n");
+    if(UI[l][k]) el.textContent = UI[l][k];
+  });
+  if(document.getElementById("view-question").style.display !== "none") renderQ();
+  if(document.getElementById("view-key").style.display !== "none") renderKey();
+  if(document.getElementById("view-merge").style.display !== "none" && STATE.mergeAggregate) renderMergeOutput();
+}
+
+/* ----- start ----- */
+function startGame(){
+  const name = document.getElementById("teamName").value.trim();
+  if(!name){ document.getElementById("teamName").focus(); return; }
+  STATE.team = name;
+  STATE.idx = 0;
+  STATE.results = [];
+  STATE.order = QUESTIONS.map((_,i)=>i).sort(()=>Math.random()-0.5);
+  show("question");
+  document.getElementById("teamTag").textContent = name;
+  document.getElementById("qTotal").textContent = QUESTIONS.length;
+  renderQ();
+}
+
+/* ----- render question ----- */
+function renderQ(){
+  STATE.hintUsedThisQ = false;
+  STATE.answeredThisQ = false;
+  const q = QUESTIONS[STATE.order[STATE.idx]];
+  const L = STATE.lang;
+  document.getElementById("qNum").textContent = STATE.idx + 1;
+  document.getElementById("barFill").style.width = ((STATE.idx)/QUESTIONS.length*100)+"%";
+  document.getElementById("qText").textContent = q[L].q;
+  document.getElementById("hintBox").style.display = "none";
+  document.getElementById("hintBox").textContent = "";
+  document.getElementById("hintBtn").disabled = false;
+  document.getElementById("feedback").innerHTML = "";
+  document.getElementById("feedback").className = "";
+  document.getElementById("nextWrap").style.display = "none";
+
+  const order = ["basel","rotterdam","stockholm","minamata","none"];
+  const ans = document.getElementById("answers");
+  ans.innerHTML = "";
+  order.forEach((c,i)=>{
+    const b = document.createElement("button");
+    b.className = "ans" + (c==="none" ? " ans-wide":"");
+    b.setAttribute("data-c", c);
+    b.innerHTML = `<span class="dot"></span><span>${UI[L].ans[c]}</span>`;
+    b.onclick = ()=>answer(c, q);
+    ans.appendChild(b);
+  });
+}
+
+/* ----- hint ----- */
+function showHint(){
+  if(STATE.answeredThisQ) return;
+  const q = QUESTIONS[STATE.order[STATE.idx]];
+  const L = STATE.lang;
+  STATE.hintUsedThisQ = true;
+  document.getElementById("hintBox").style.display = "block";
+  document.getElementById("hintBox").textContent = "💡 " + q[L].hint;
+  document.getElementById("hintBtn").disabled = true;
+}
+
+/* ----- facilitator reveal (Shift+A) ----- */
+function facilitatorReveal(){
+  if(document.getElementById("view-question").style.display === "none") return;
+  const q = QUESTIONS[STATE.order[STATE.idx]];
+  const L = STATE.lang;
+  document.querySelectorAll(".ans").forEach(el=>{
+    if(el.getAttribute("data-c") === q.correct) el.classList.add("facreveal");
+  });
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback reveal";
+  fb.innerHTML = `<strong>${UI[L].reveal} ${UI[L].ans[q.correct]}</strong>${q[L].note}`;
+}
+
+/* ----- answer ----- */
+function answer(chosen, q){
+  if(STATE.answeredThisQ) return;
+  STATE.answeredThisQ = true;
+  const L = STATE.lang;
+  const correct = (chosen === q.correct);
+  const pts = correct ? (STATE.hintUsedThisQ ? 0 : 1) : 0;
+  STATE.results.push({
+    id:q.id, correct:q.correct, chosen, hintUsed:STATE.hintUsedThisQ,
+    points:pts, qText:q.en.q
+  });
+  document.querySelectorAll(".ans").forEach(el=>{
+    const c = el.getAttribute("data-c");
+    if(c===q.correct) el.classList.add("correct");
+    else if(c===chosen && !correct) el.classList.add("wrong");
+    else el.classList.add("muted");
+    el.onclick = null;
+  });
+  document.getElementById("hintBtn").disabled = true;
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback " + (correct?"good":"bad");
+  fb.innerHTML = `<strong>${correct ? UI[L].correct : UI[L].wrong}</strong>${q[L].note}`;
+  document.getElementById("nextWrap").style.display = "flex";
+}
+
+/* ----- next ----- */
+function nextQ(){
+  STATE.idx++;
+  if(STATE.idx >= QUESTIONS.length){ showResults(); return; }
+  renderQ();
+}
+
+/* ----- results ----- */
+function showResults(){
+  show("results");
+  const L = STATE.lang;
+  const total = STATE.results.reduce((s,r)=>s+r.points,0);
+  const max = QUESTIONS.length;
+  document.getElementById("teamTagFinal").textContent = STATE.team;
+  document.getElementById("finalScore").textContent = total;
+  document.getElementById("finalMax").textContent = max;
+  const pct = total/max;
+  const note = pct>=0.7 ? UI[L].score_excellent : (pct>=0.5 ? UI[L].score_good : UI[L].score_low);
+  document.getElementById("finalNote").textContent = note;
+  const bd = document.getElementById("breakdown");
+  bd.innerHTML = "";
+  STATE.results.forEach((r,i)=>{
+    const row = document.createElement("div");
+    row.className = "breakdown-row";
+    const q = QUESTIONS.find(x=>x.id===r.id);
+    row.innerHTML = `
+      <span class="qn">Q${i+1}</span>
+      <span class="qt">${q[L].q.slice(0,110)}${q[L].q.length>110?"…":""}</span>
+      <span class="mk ${r.points>0?"ok":"no"}">${r.points>0?"+"+r.points:(r.chosen===r.correct?"0 ✓ (hint)":"0 ✗")}</span>
+    `;
+    bd.appendChild(row);
+  });
+}
+
+/* ----- CSV download (single team) ----- */
+function downloadCSV(){
+  const rows = [["Team","Question #","Question ID","Correct answer","Chosen","Hint used","Points"]];
+  STATE.results.forEach((r,i)=>{
+    rows.push([STATE.team, i+1, r.id, r.correct, r.chosen, r.hintUsed?"yes":"no", r.points]);
+  });
+  const total = STATE.results.reduce((s,r)=>s+r.points,0);
+  rows.push([]);
+  rows.push(["TOTAL", "", "", "", "", "", total]);
+  triggerCSV(rows, `MEA-sprint_${safeName(STATE.team)}_${stamp()}.csv`);
+}
+
+function triggerCSV(rows, filename){
+  const csv = rows.map(r=>r.map(c=>{
+    const s = String(c==null?"":c).replace(/"/g,'""');
+    return /[",\n]/.test(s) ? `"${s}"` : s;
+  }).join(",")).join("\r\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+function safeName(s){ return String(s||"team").replace(/[^a-z0-9\-_ ]/gi,"_"); }
+function stamp(){ return new Date().toISOString().slice(0,10); }
+
+/* ----- restart ----- */
+function restart(){
+  document.getElementById("teamName").value = STATE.team;
+  show("welcome");
+}
+
+/* ----- view switch ----- */
+function show(which){
+  ["welcome","question","results","key","merge"].forEach(v=>{
+    const el = document.getElementById("view-"+v);
+    if(el) el.style.display = (v===which?"block":"none");
+  });
+  if(which==="key") renderKey();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ----- answer key view ----- */
+function renderKey(){
+  const L = STATE.lang;
+  const g = document.getElementById("keyGrid");
+  g.innerHTML = "";
+  QUESTIONS.forEach((q,i)=>{
+    const card = document.createElement("div");
+    card.className = "key-card";
+    card.innerHTML = `
+      <div class="key-head">
+        <span class="key-num">Q${q.id}</span>
+        <span class="key-tag ${q.correct}">${UI[L].ans[q.correct]}</span>
+      </div>
+      <div class="key-q-en">EN — ${q.en.q}</div>
+      <div class="key-q-es">ES — ${q.es.q}</div>
+      <div class="key-hint"><b>${UI[L].hint_label}</b> ${q[L].hint}</div>
+      <div class="key-note"><b>${UI[L].note_label}</b> ${q[L].note}</div>
+    `;
+    g.appendChild(card);
+  });
+}
+
+/* ----- CSV merger ----- */
+function handleMerge(fileList){
+  const files = Array.from(fileList||[]);
+  if(!files.length) return;
+  STATE.mergeRows = [];
+  let pending = files.length;
+  files.forEach(f=>{
+    const r = new FileReader();
+    r.onload = e=>{
+      const parsed = parseTeamCSV(String(e.target.result||""), f.name);
+      if(parsed) STATE.mergeRows.push(parsed);
+      if(--pending===0) buildAggregate();
+    };
+    r.onerror = ()=>{ if(--pending===0) buildAggregate(); };
+    r.readAsText(f);
+  });
+}
+
+function parseCSV(text){
+  // very small CSV parser, handles quoted fields with commas + escaped quotes
+  const rows = [];
+  let i=0, field="", row=[], inQ=false;
+  while(i<text.length){
+    const c = text[i];
+    if(inQ){
+      if(c==='"' && text[i+1]==='"'){ field+='"'; i+=2; continue; }
+      if(c==='"'){ inQ=false; i++; continue; }
+      field+=c; i++;
+    } else {
+      if(c==='"'){ inQ=true; i++; continue; }
+      if(c===','){ row.push(field); field=""; i++; continue; }
+      if(c==='\r'){ i++; continue; }
+      if(c==='\n'){ row.push(field); rows.push(row); row=[]; field=""; i++; continue; }
+      field+=c; i++;
+    }
+  }
+  if(field.length || row.length){ row.push(field); rows.push(row); }
+  return rows;
+}
+
+function parseTeamCSV(text, filename){
+  const rows = parseCSV(text);
+  if(rows.length < 2) return null;
+  const header = rows[0].map(h=>h.trim().toLowerCase());
+  const ix = name=>header.indexOf(name);
+  const idxTeam = ix("team"), idxQid = ix("question id"),
+        idxCorrect = ix("correct answer"), idxChosen = ix("chosen"),
+        idxHint = ix("hint used"), idxPts = ix("points");
+  if(idxTeam<0 || idxPts<0) return null;
+  let team = "(unknown)";
+  let total = 0;
+  let hints = 0;
+  const perQuestion = {};
+  rows.slice(1).forEach(r=>{
+    if(!r.length || r.every(c=>!String(c).trim())) return;
+    const first = String(r[idxTeam]||"").trim();
+    if(first.toUpperCase()==="TOTAL"){
+      total = Number(r[idxPts]||0) || total;
+      return;
+    }
+    if(first) team = first;
+    const qid = Number(r[idxQid]);
+    const ok = String(r[idxChosen]||"").trim().toLowerCase()===String(r[idxCorrect]||"").trim().toLowerCase();
+    const pts = Number(r[idxPts]||0);
+    if(String(r[idxHint]||"").trim().toLowerCase()==="yes") hints++;
+    if(!isNaN(qid)) perQuestion[qid] = {correct:ok, points:pts};
+    if(!total && pts) total += pts;
+  });
+  // total fallback: sum points if TOTAL row wasn't found
+  if(!total) total = Object.values(perQuestion).reduce((s,x)=>s+(x.points||0),0);
+  return { filename, team, total, hints, perQuestion };
+}
+
+function buildAggregate(){
+  if(!STATE.mergeRows.length){
+    document.getElementById("mergeOut").innerHTML =
+      `<p style="color:var(--bad)">${UI[STATE.lang].m_no_files}</p>`;
+    return;
+  }
+  const max = QUESTIONS.length;
+  const teams = STATE.mergeRows.slice().sort((a,b)=>b.total-a.total);
+  const avg = teams.reduce((s,t)=>s+t.total,0)/teams.length;
+  const passRate = teams.filter(t=>t.total/max>=0.7).length / teams.length;
+  // count misses per question id
+  const miss = {};
+  teams.forEach(t=>{
+    Object.entries(t.perQuestion).forEach(([qid,obj])=>{
+      if(!obj.correct){ miss[qid] = (miss[qid]||0)+1; }
+    });
+  });
+  let topMissedId = null, topMissedCount = 0;
+  Object.entries(miss).forEach(([qid,n])=>{ if(n>topMissedCount){ topMissedCount=n; topMissedId=Number(qid); } });
+  STATE.mergeAggregate = { teams, avg, passRate, topMissedId, topMissedCount, max };
+  renderMergeOutput();
+}
+
+function renderMergeOutput(){
+  const L = STATE.lang;
+  const a = STATE.mergeAggregate;
+  const out = document.getElementById("mergeOut");
+  const max = a.max;
+  let rowsHTML = "";
+  a.teams.forEach(t=>{
+    const pct = t.total/max;
+    const status = pct>=0.7 ? `<span class="pill green">${UI[L].m_pass}</span>` :
+                   pct>=0.5 ? `<span class="pill amber">${UI[L].m_review}</span>` :
+                              `<span class="pill red">${UI[L].m_retry}</span>`;
+    rowsHTML += `<tr>
+      <td>${escapeHTML(t.team)}</td>
+      <td>${t.total} / ${max}</td>
+      <td>${Math.round(pct*100)}%</td>
+      <td>${t.hints}</td>
+      <td>${status}</td>
+    </tr>`;
+  });
+  const topQ = a.topMissedId ? QUESTIONS.find(q=>q.id===a.topMissedId) : null;
+  const topMissedLabel = topQ ?
+    `Q${a.topMissedId} — ${topQ[L].q.slice(0,80)}${topQ[L].q.length>80?"…":""} <span class="pill red">${a.topMissedCount}</span>` :
+    "—";
+  out.innerHTML = `
+    <h2>${UI[L].m_summary}</h2>
+    <table class="merge">
+      <tr><th>${UI[L].m_total_teams}</th><td>${a.teams.length}</td></tr>
+      <tr><th>${UI[L].m_avg_score}</th><td>${a.avg.toFixed(1)} / ${max} (${Math.round(a.avg/max*100)}%)</td></tr>
+      <tr><th>${UI[L].m_pass_rate}</th><td>${Math.round(a.passRate*100)}%</td></tr>
+      <tr><th>${UI[L].m_top_missed}</th><td>${topMissedLabel}</td></tr>
+    </table>
+    <table class="merge" style="margin-top:18px">
+      <thead><tr>
+        <th>${UI[L].m_team}</th><th>${UI[L].m_score}</th><th>${UI[L].m_pct}</th>
+        <th>${UI[L].m_hints}</th><th>${UI[L].m_status}</th>
+      </tr></thead>
+      <tbody>${rowsHTML}</tbody>
+    </table>
+    <div style="margin-top:18px">
+      <button class="btn" onclick="downloadCombined()">${UI[L].m_dl}</button>
+    </div>
+  `;
+}
+
+function downloadCombined(){
+  const a = STATE.mergeAggregate;
+  if(!a) return;
+  const max = a.max;
+  const rows = [];
+  rows.push(["MEA Sorting Sprint — Workshop Combined Report"]);
+  rows.push(["Generated", new Date().toISOString()]);
+  rows.push([]);
+  // per-team summary
+  rows.push(["Team","Score","Max","%","Hints used","Status"]);
+  a.teams.forEach(t=>{
+    const pct = t.total/max;
+    const status = pct>=0.7 ? "Pass" : pct>=0.5 ? "Review" : "Re-teach";
+    rows.push([t.team, t.total, max, Math.round(pct*100)+"%", t.hints, status]);
+  });
+  rows.push([]);
+  // aggregate
+  rows.push(["Total teams", a.teams.length]);
+  rows.push(["Average score", a.avg.toFixed(2)]);
+  rows.push(["% teams ≥ 70%", Math.round(a.passRate*100)+"%"]);
+  if(a.topMissedId){
+    const tq = QUESTIONS.find(q=>q.id===a.topMissedId);
+    rows.push(["Most-missed question", "Q"+a.topMissedId+": "+tq.en.q, "Missed by", a.topMissedCount+" team(s)"]);
+  }
+  rows.push([]);
+  // per-question miss counts
+  rows.push(["Question","Correct answer","Teams that missed"]);
+  QUESTIONS.forEach(q=>{
+    let missed = 0;
+    a.teams.forEach(t=>{ const r = t.perQuestion[q.id]; if(r && !r.correct) missed++; });
+    rows.push(["Q"+q.id+": "+q.en.q, q.correct, missed]);
+  });
+  triggerCSV(rows, `MEA-sprint_workshop_combined_${stamp()}.csv`);
+}
+
+function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ----- facilitator hotkeys ----- */
+document.addEventListener("keydown", e=>{
+  const t = e.target;
+  // ignore when typing in a text input
+  if(t && (t.tagName==="INPUT" || t.tagName==="TEXTAREA")) return;
+  if(e.key === "Escape"){
+    if(document.getElementById("view-key").style.display !== "none" ||
+       document.getElementById("view-merge").style.display !== "none"){
+      show("welcome");
+    }
+    return;
+  }
+  if(!e.shiftKey) return;
+  const k = e.key.toLowerCase();
+  if(k === "a"){ e.preventDefault(); facilitatorReveal(); }
+  else if(k === "k"){ e.preventDefault(); show("key"); }
+  else if(k === "m"){ e.preventDefault(); show("merge"); }
+});
+
+/* ----- enter to start ----- */
+document.getElementById("teamName").addEventListener("keydown",e=>{
+  if(e.key==="Enter") startGame();
+});
+
+// init
+setLang("en");
+</script>
+</body>
+</html>
